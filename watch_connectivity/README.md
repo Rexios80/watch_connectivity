@@ -53,3 +53,45 @@ void example() {
 }
 
 ```
+
+## Native Android / Wear OS
+
+When one side is native Android/Wear OS instead of Flutter, payloads are Java-serialized `Map<String, Any>` objects over the Wearable Data Layer API:
+
+- Messages: `MessageClient` on path `"watch_connectivity"`
+- Application context: `DataClient` on path `"/watch_connectivity"`
+
+```kotlin
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.ObjectInputStream
+import java.io.ObjectOutputStream
+
+fun Map<String, Any>.toBytes(): ByteArray =
+    ByteArrayOutputStream().use { baos ->
+        ObjectOutputStream(baos).use { it.writeObject(this) }
+        baos.toByteArray()
+    }
+
+@Suppress("UNCHECKED_CAST")
+fun ByteArray.asMap(): Map<String, Any> =
+    ObjectInputStream(ByteArrayInputStream(this)).use {
+        it.readObject() as Map<String, Any>
+    }
+```
+
+```kotlin
+// Receive messages in a WearableListenerService (or MessageClient.OnMessageReceivedListener)
+override fun onMessageReceived(messageEvent: MessageEvent) {
+    if (messageEvent.path != "watch_connectivity") return
+    val data = messageEvent.data.asMap()
+}
+
+// Send a message to Flutter
+val payload = mapOf<String, Any>("data" to "Hello from Wear OS").toBytes()
+Wearable.getNodeClient(context).connectedNodes.addOnSuccessListener { nodes ->
+    nodes.forEach { node ->
+        Wearable.getMessageClient(context).sendMessage(node.id, "watch_connectivity", payload)
+    }
+}
+```
