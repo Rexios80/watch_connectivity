@@ -1,3 +1,7 @@
+## 0.2.12
+
+- Adds `isWatchAppInstalled` getter (by [@zrj1884](https://github.com/zrj1884) in [#42](https://github.com/Rexios80/watch_connectivity/pull/42))
+
 ## 0.2.11
 
 - Fixes an Android crash when application context is read before the local node is ready (#48)

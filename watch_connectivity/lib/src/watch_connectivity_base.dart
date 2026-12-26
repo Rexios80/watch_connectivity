@@ -17,6 +17,16 @@ class WatchConnectivity extends WatchConnectivityBase {
   @override
   Future<bool> get isReachable => super.isReachable;
 
+  /// Apple Watch: If the watch app is installed
+  ///
+  /// WearOS: If any nodes are connected (best-effort check)
+  Future<bool> get isWatchAppInstalled async {
+    final installed = await methodChannel.invokeMethod<bool>(
+      'isWatchAppInstalled',
+    );
+    return installed ?? false;
+  }
+
   /// Apple Watch: This will only ever contain one map
   ///
   /// WearOS: This will contain one map for every node that has sent a context

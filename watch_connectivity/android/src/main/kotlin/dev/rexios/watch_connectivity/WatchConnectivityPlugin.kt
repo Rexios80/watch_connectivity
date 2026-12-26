@@ -76,6 +76,8 @@ class WatchConnectivityPlugin : FlutterPlugin, MethodCallHandler,
             "isSupported" -> result.success(true)
             "isPaired" -> isPaired(result)
             "isReachable" -> isReachable(result)
+            // WearOS has no generic API to check watch app installation; fall back to connected nodes
+            "isWatchAppInstalled" -> isReachable(result)
             "applicationContext" -> applicationContext(result)
             "receivedApplicationContexts" -> receivedApplicationContexts(result)
 
