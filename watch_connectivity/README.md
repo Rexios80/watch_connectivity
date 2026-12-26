@@ -56,10 +56,10 @@ void example() {
 
 ## Native Android / Wear OS
 
-If one side of your app is native Android/Wear OS (instead of Flutter), payloads are Java-serialized `Map<String, Any>` objects sent over the Wearable Data Layer API:
+When one side is native Android/Wear OS instead of Flutter, payloads are Java-serialized `Map<String, Any>` objects over the Wearable Data Layer API:
 
-- Messages use path `"watch_connectivity"` via `MessageClient`
-- Application context uses path `"/watch_connectivity"` via `DataClient`
+- Messages: `MessageClient` on path `"watch_connectivity"`
+- Application context: `DataClient` on path `"/watch_connectivity"`
 
 ```kotlin
 import java.io.ByteArrayInputStream
@@ -69,41 +69,29 @@ import java.io.ObjectOutputStream
 
 fun Map<String, Any>.toBytes(): ByteArray =
     ByteArrayOutputStream().use { baos ->
-        ObjectOutputStream(baos).use { oos ->
-            oos.writeObject(this)
-        }
+        ObjectOutputStream(baos).use { it.writeObject(this) }
         baos.toByteArray()
     }
 
 @Suppress("UNCHECKED_CAST")
-fun ByteArray.asMap(): Map<String, Any>? =
-    try {
-        ObjectInputStream(ByteArrayInputStream(this)).use { ois ->
-            ois.readObject() as? Map<String, Any>
-        }
-    } catch (_: Exception) {
-        null
+fun ByteArray.asMap(): Map<String, Any> =
+    ObjectInputStream(ByteArrayInputStream(this)).use {
+        it.readObject() as Map<String, Any>
     }
 ```
-
-Example receiving and sending messages on Wear OS:
 
 ```kotlin
 // Receive messages in a WearableListenerService (or MessageClient.OnMessageReceivedListener)
 override fun onMessageReceived(messageEvent: MessageEvent) {
     if (messageEvent.path != "watch_connectivity") return
-    val data = messageEvent.data.asMap() ?: return
-    // Handle data
+    val data = messageEvent.data.asMap()
 }
 
-// Send a message back to Flutter
-val payload = hashMapOf<String, Any>("data" to "Hello from Wear OS").toBytes()
+// Send a message to Flutter
+val payload = mapOf<String, Any>("data" to "Hello from Wear OS").toBytes()
 Wearable.getNodeClient(context).connectedNodes.addOnSuccessListener { nodes ->
     nodes.forEach { node ->
-        Wearable.getMessageClient(context)
-            .sendMessage(node.id, "watch_connectivity", payload)
+        Wearable.getMessageClient(context).sendMessage(node.id, "watch_connectivity", payload)
     }
 }
 ```
-
-Application context uses the same `toBytes()` / `asMap()` helpers with `DataClient` on path `"/watch_connectivity"`.
