@@ -38,6 +38,8 @@ public class WatchConnectivityPlugin: NSObject, FlutterPlugin {
       result(Self.session?.isPaired ?? false)
     case "isReachable":
       result(Self.session?.isReachable ?? false)
+    case "isWatchAppInstalled":
+      result(Self.session?.isWatchAppInstalled ?? false)
     case "applicationContext":
       result(Self.session?.applicationContext ?? [:])
     case "receivedApplicationContexts":
